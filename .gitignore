@@ -2,11 +2,11 @@
 __pycache__/
 *.py[cod]
 *$py.class
-musicdl-client/.venv/
-musicdl-client/build/
-musicdl-client/dist/
-musicdl-client/data/
-musicdl-client/downloads/
+musicdl-windows/.venv/
+musicdl-windows/build/
+musicdl-windows/dist/
+musicdl-windows/data/
+musicdl-windows/downloads/
 
 # Android / Gradle
 musicdl-android/.gradle/
