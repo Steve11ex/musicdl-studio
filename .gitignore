@@ -1,0 +1,30 @@
+# Python / Windows Desktop
+__pycache__/
+*.py[cod]
+*$py.class
+musicdl-client/.venv/
+musicdl-client/build/
+musicdl-client/dist/
+musicdl-client/data/
+musicdl-client/downloads/
+
+# Android / Gradle
+musicdl-android/.gradle/
+musicdl-android/.kotlin/
+musicdl-android/.idea/
+musicdl-android/app/build/
+musicdl-android/build/
+musicdl-android/local.properties
+musicdl-android/*.apk
+
+# Archived binaries (published via GitHub Releases instead of Git objects)
+releases/windows/
+releases/android/
+*.zip
+*.exe
+*.apk
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

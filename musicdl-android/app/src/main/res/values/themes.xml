@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="MusicDLWindowAnimation" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/window_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/window_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/window_pop_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/window_pop_exit</item>
+        <item name="android:taskOpenEnterAnimation">@anim/window_enter</item>
+        <item name="android:taskOpenExitAnimation">@anim/window_exit</item>
+        <item name="android:taskCloseEnterAnimation">@anim/window_pop_enter</item>
+        <item name="android:taskCloseExitAnimation">@anim/window_pop_exit</item>
+        <item name="android:windowEnterAnimation">@anim/window_enter</item>
+        <item name="android:windowExitAnimation">@anim/window_pop_exit</item>
+    </style>
+
+    <style name="Theme.MusicDLStudio" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/MusicDLWindowAnimation</item>
+    </style>
+</resources>

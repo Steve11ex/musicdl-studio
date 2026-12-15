@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MusicDL 桌面歌词</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0d1018;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .lyric-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 26px;
+      background:
+        radial-gradient(ellipse 65% 90% at 15% 15%, rgba(250, 62, 100, 0.22), transparent 65%),
+        radial-gradient(ellipse 65% 90% at 85% 85%, rgba(99, 102, 241, 0.22), transparent 65%),
+        linear-gradient(135deg, rgba(15, 18, 28, 0.96), rgba(10, 12, 20, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: grab;
+      transition: border-color 0.25s ease;
+    }
+    .lyric-shell:active { cursor: grabbing; }
+    .lyric-shell:hover { border-color: rgba(255, 255, 255, 0.22); }
+
+    .controls {
+      position: absolute;
+      top: 6px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 10;
+    }
+    .lyric-shell:hover .controls {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .ctrl-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(248, 250, 252, 0.85);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+    .ctrl-btn:active { transform: scale(0.9); }
+    .ctrl-btn.close:hover { background: rgba(239, 68, 68, 0.85); color: #fff; }
+    .ctrl-btn svg { width: 13px; height: 13px; }
+
+    .song-badge {
+      position: absolute;
+      top: 7px;
+      left: 14px;
+      font-size: 11px;
+      color: rgba(248, 250, 252, 0.45);
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      pointer-events: none;
+    }
+    .lyric-shell:hover .song-badge { opacity: 1; }
+
+    .line-wrap {
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: none;
+    }
+    .main-line {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      line-height: 1.28;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      background: linear-gradient(90deg, #ffffff 0%, #ffd6e0 55%, #ffffff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 10px rgba(250, 62, 100, 0.35));
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .main-line.pop {
+      animation: linePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes linePop {
+      0% { opacity: 0.35; transform: translateY(5px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sub-line {
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(226, 232, 240, 0.56);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 18px;
+      transition: opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="lyric-shell pywebview-drag-region">
+    <div class="song-badge" id="songBadge">MusicDL Studio · 桌面歌词</div>
+    <div class="controls no-drag">
+      <button class="ctrl-btn" id="prevBtn" title="上一首">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
+      <button class="ctrl-btn" id="playBtn" title="播放 / 暂停">
+        <svg id="playSvg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseSvg" style="display:none" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+      <button class="ctrl-btn" id="nextBtn" title="下一首">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
+      <button class="ctrl-btn close" id="closeBtn" title="关闭桌面歌词">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="line-wrap">
+      <div class="main-line" id="mainLine">MusicDL Studio · 桌面歌词已开启</div>
+      <div class="sub-line" id="subLine">按住任意空白处可自由拖动位置</div>
+    </div>
+  </div>
+
+  <script>
+    let lastMain = "";
+    function apiCall(method, ...args) {
+      if (window.pywebview && window.pywebview.api && window.pywebview.api[method]) {
+        return window.pywebview.api[method](...args);
+      }
+    }
+    window.__setDesktopLyric = function (mainText, subText, songMeta, isPlaying) {
+      const mainEl = document.getElementById("mainLine");
+      const subEl = document.getElementById("subLine");
+      const badgeEl = document.getElementById("songBadge");
+      const nextMain = mainText || "MusicDL Studio";
+      if (nextMain !== lastMain) {
+        lastMain = nextMain;
+        mainEl.textContent = nextMain;
+        mainEl.classList.remove("pop");
+        void mainEl.offsetWidth;
+        mainEl.classList.add("pop");
+      }
+      subEl.textContent = subText || "";
+      if (songMeta) badgeEl.textContent = songMeta;
+      document.getElementById("playSvg").style.display = isPlaying ? "none" : "block";
+      document.getElementById("pauseSvg").style.display = isPlaying ? "block" : "none";
+    };
+
+    document.getElementById("prevBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      apiCall("desktop_lyric_control", "prev");
+    });
+    document.getElementById("playBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      apiCall("desktop_lyric_control", "toggle");
+    });
+    document.getElementById("nextBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      apiCall("desktop_lyric_control", "next");
+    });
+    document.getElementById("closeBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      apiCall("toggle_desktop_lyric", false);
+    });
+    document.addEventListener("contextmenu", (e) => e.preventDefault());
+  </script>
+</body>
+</html>

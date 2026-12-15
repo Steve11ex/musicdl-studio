@@ -1,0 +1,12 @@
+musicdl
+fastapi
+uvicorn
+requests
+pillow
+pywebview
+pystray
+mutagen
+pathvalidate
+rich
+urllib3
+pyinstaller
